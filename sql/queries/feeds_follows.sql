@@ -4,8 +4,8 @@ VALUES ($1,$2,$3,$4,$5)
 RETURNING *;
 
 -- name: GetFeedFollows :many
-SELECT fs.* FROM 
-feed_follows ff
-RIGHT JOIN feeds fs
-ON ff.feed_id = fs.id
-WHERE ff.user_id = $1;
+SELECT * FROM feed_follows WHERE user_id = $1;
+
+-- name: DeleteFeedFollow :exec
+DELETE FROM feed_follows
+WHERE id=$1 AND user_id=$2;

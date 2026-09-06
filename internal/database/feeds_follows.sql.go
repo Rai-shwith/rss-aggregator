@@ -45,30 +45,40 @@ func (q *Queries) CreateFeedFollow(ctx context.Context, arg CreateFeedFollowPara
 	return i, err
 }
 
-const getFeedFollows = `-- name: GetFeedFollows :many
-SELECT fs.id, fs.created_at, fs.updated_at, fs.name, fs.url, fs.user_id FROM 
-feed_follows ff
-RIGHT JOIN feeds fs
-ON ff.feed_id = fs.id
-WHERE ff.user_id = $1
+const deleteFeedFollow = `-- name: DeleteFeedFollow :exec
+DELETE FROM feed_follows
+WHERE id=$1 AND user_id=$2
 `
 
-func (q *Queries) GetFeedFollows(ctx context.Context, userID uuid.UUID) ([]Feed, error) {
+type DeleteFeedFollowParams struct {
+	ID     uuid.UUID
+	UserID uuid.UUID
+}
+
+func (q *Queries) DeleteFeedFollow(ctx context.Context, arg DeleteFeedFollowParams) error {
+	_, err := q.db.ExecContext(ctx, deleteFeedFollow, arg.ID, arg.UserID)
+	return err
+}
+
+const getFeedFollows = `-- name: GetFeedFollows :many
+SELECT id, created_at, updated_at, user_id, feed_id FROM feed_follows WHERE user_id = $1
+`
+
+func (q *Queries) GetFeedFollows(ctx context.Context, userID uuid.UUID) ([]FeedFollow, error) {
 	rows, err := q.db.QueryContext(ctx, getFeedFollows, userID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []Feed
+	var items []FeedFollow
 	for rows.Next() {
-		var i Feed
+		var i FeedFollow
 		if err := rows.Scan(
 			&i.ID,
 			&i.CreatedAt,
 			&i.UpdatedAt,
-			&i.Name,
-			&i.Url,
 			&i.UserID,
+			&i.FeedID,
 		); err != nil {
 			return nil, err
 		}

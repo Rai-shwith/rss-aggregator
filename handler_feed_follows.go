@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Rai-shwith/rss-aggregator/internal/database"
+	"github.com/go-chi/chi"
 	"github.com/google/uuid"
 )
 
@@ -45,6 +46,28 @@ func (apiCfg *apiConfig) handlerGetFeedFollows(w http.ResponseWriter,r *http.Req
 	feeds,err := apiCfg.DB.GetFeedFollows(r.Context(),user.ID)
 	if err != nil{
 		RespondWithError(w,400,fmt.Sprintf("Coundn't fetch feeds %v",err))
+		return
 	}
-	RespondWithJson(w,201,databaseFeedsToFeeds(feeds))
+	RespondWithJson(w,201,databaseFeedFollowstoFeedFollows(feeds))
+}
+
+
+func (apiCfg *apiConfig) handlerDeleteFeedFollows(w http.ResponseWriter,r *http.Request, user database.User) {
+	feedFollowIdStr := chi.URLParam(r,"feedFollowId")
+	feedFollowId,err := uuid.Parse(feedFollowIdStr)
+	if err != nil{
+		RespondWithError(w,400,fmt.Sprintf("Invalid user feed id: %v",err))
+		return
+	}
+	
+	err = apiCfg.DB.DeleteFeedFollow(r.Context(),database.DeleteFeedFollowParams{
+		UserID: user.ID,
+		ID: feedFollowId,
+	})
+
+	if err != nil{
+		RespondWithError(w,400,fmt.Sprintf("Couldn't delete the feed: %v",err))
+		return
+	}
+	RespondWithJson(w, 204, struct {}{})
 }
