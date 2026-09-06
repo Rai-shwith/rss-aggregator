@@ -38,3 +38,13 @@ func (apiCfg *apiConfig) handlerCreateFeedFollow(w http.ResponseWriter, r *http.
 	RespondWithJson(w, 201, databaseFeedFollowtoFeedFollow(feedFollow))
 
 }
+
+
+func (apiCfg *apiConfig) handlerGetFeedFollows(w http.ResponseWriter,r *http.Request, user database.User) {
+
+	feeds,err := apiCfg.DB.GetFeedFollows(r.Context(),user.ID)
+	if err != nil{
+		RespondWithError(w,400,fmt.Sprintf("Coundn't fetch feeds %v",err))
+	}
+	RespondWithJson(w,201,databaseFeedsToFeeds(feeds))
+}
